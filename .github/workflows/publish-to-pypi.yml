@@ -5,13 +5,13 @@ on:
     types: [published]
 
 jobs:
-  build-n-publish:
-    name: Build and publish Python distributions to PyPI and TestPyPI
+  build:
+    name: Build Python distributions
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@master
+    - uses: actions/checkout@v7
     - name: Set up Python 3.15.3
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v7
       with:
         python-version: 3.15.3
     - name: Install pypa/build
@@ -28,11 +28,40 @@ jobs:
         --wheel
         --outdir dist/
         .
-    - name: Publish distribution to Test PyPI
+    - name: Store the distribution packages
+      uses: actions/upload-artifact@v7
+      with:
+        name: python-package-distributions
+        path: dist/
+
+  publish-to-testpypi:
+    name: Publish Python distributions to TestPyPI
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+    - name: Download the distribution packages
+      uses: actions/download-artifact@v8
+      with:
+        name: python-package-distributions
+        path: dist/
+    - name: Publish distribution to TestPyPI
       uses: pypa/gh-action-pypi-publish@release/v1
       with:
         password: ${{ secrets.TEST_PYPI_API_TOKEN }}
         repository-url: https://test.pypi.org/legacy/
+        # Lets a re-run get past TestPyPI to the PyPI upload.
+        skip-existing: true
+
+  publish-to-pypi:
+    name: Publish Python distributions to PyPI
+    needs: publish-to-testpypi
+    runs-on: ubuntu-latest
+    steps:
+    - name: Download the distribution packages
+      uses: actions/download-artifact@v8
+      with:
+        name: python-package-distributions
+        path: dist/
     - name: Publish distribution to PyPI
       uses: pypa/gh-action-pypi-publish@release/v1
       with:
