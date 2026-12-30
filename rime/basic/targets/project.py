@@ -34,7 +34,7 @@ class Project(targets.registry.Project):
                     self.problems.append(problem)
                 except targets.ConfigurationError:
                     ui.errors.Exception(problem)
-        self.problems.sort(key=lambda a: (a.id, a.name))
+        self.problems.sort(key=lambda a: (a.id or '', a.name))
 
     def FindByBaseDir(self, base_dir):
         if self.base_dir == base_dir:

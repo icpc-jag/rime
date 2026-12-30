@@ -45,12 +45,12 @@ class TestMerger(object):
 
     @classmethod
     def _Concatenate(cls, srcs, dst, separator, terminator):
-        with open(dst, 'w') as f:
+        with open(dst, 'wb') as f:
             for i, src in enumerate(srcs):
                 if i > 0:
-                    f.write(separator)
-                f.write(files.ReadFile(src))
-            f.write(terminator)
+                    f.write(separator.encode('utf-8'))
+                f.write(files.ReadBinaryFile(src))
+            f.write(terminator.encode('utf-8'))
 
 
 class MergedTestCase(test.TestCase):

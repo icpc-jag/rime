@@ -270,7 +270,7 @@ class AtCoderSubmitter(plus_commands.SubmitterBase):
 
         html = solution.project._Request('submit?task_id=%s' % task_id).read()
         pat = re.compile(r'name="__session" value="([^"]+)"')
-        m = pat.search(str(html))
+        m = pat.search(html.decode('utf-8'))
         session = m.group(1)
         r = solution.project._Request('submit?task_id=%s' % task_id, {
             '__session': session,
@@ -280,15 +280,15 @@ class AtCoderSubmitter(plus_commands.SubmitterBase):
         r.read()
 
         results = solution.project._Request('submissions/me').read()
-        submit_id = str(results).split(
+        submit_id = results.decode('utf-8').split(
             '<td><a href="/submissions/')[1].split('"')[0]
 
         ui.console.PrintAction(
             'SUBMIT', solution, 'submitted: ' + str(submit_id), progress=True)
 
         while True:
-            result, progress = str(solution.project._Request(
-                'submissions/' + submit_id).read()).split(
+            result, progress = solution.project._Request(
+                'submissions/' + submit_id).read().decode('utf-8').split(
                 'data-title="')[1].split('"', 1)
             if 'Judging' not in result:
                 break

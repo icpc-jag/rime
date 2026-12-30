@@ -57,7 +57,7 @@ class TargetBase(object):
 
         # Evaluate config.
         try:
-            script = files.ReadFile(self.config_file)
+            script = files.ReadBinaryFile(self.config_file)
         except IOError:
             raise ConfigurationError('cannot read file: %s' % self.config_file)
         try:

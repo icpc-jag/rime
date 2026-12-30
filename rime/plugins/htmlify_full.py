@@ -1,7 +1,6 @@
 #!/usr/bin/python
 # -*- coding: utf-8 -*-
 
-import codecs
 import os.path
 
 import rime.basic.targets.project  # NOQA
@@ -23,7 +22,8 @@ class Project(targets.registry.Project):
             'html.ninja')
         content = self._Summarize(results, template_file, ui)
         out_file = os.path.join(self.base_dir, 'summary.html')
-        codecs.open(out_file, 'w', 'utf8').write(content)
+        with open(out_file, 'w', encoding='utf-8', newline='') as f:
+            f.write(content)
         yield None
 
 
