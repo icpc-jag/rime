@@ -275,8 +275,8 @@ class ScriptCode(CodeBase):
         yield (yield super(ScriptCode, self).Compile(*args, **kwargs))
 
     def _ReadAndParseShebangLine(self):
-        with open(os.path.join(self.src_dir, self.src_name)) as f:
-            shebang_line = f.readline()
+        with open(os.path.join(self.src_dir, self.src_name), 'rb') as f:
+            shebang_line = os.fsdecode(f.readline())
         if not shebang_line.startswith('#!'):
             return None
         return shebang_line[2:].strip()

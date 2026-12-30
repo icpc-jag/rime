@@ -40,13 +40,14 @@ class TestMerger(object):
     def _ConcatenateDiff(self, srcs, dst):
         # avoid overwriting
         if any([os.path.exists(src) and src != dst for src in srcs]):
-            with open(dst, 'w') as f:
-                for i, src in enumerate(srcs):
+            with open(dst, 'wb') as f:
+                for i, src in enumerate(srcs, 1):
+                    data = files.ReadBinaryFile(src)
                     if self.output_replace:
-                        f.write(self.output_replace(
-                            i + 1, files.ReadFile(src)))
-                    else:
-                        f.write(files.ReadFile(src))
+                        text = data.decode('utf-8', 'surrogateescape')
+                        text = self.output_replace(i, text)
+                        data = text.encode('utf-8', 'surrogateescape')
+                    f.write(data)
 
 
 class ICPCMerger(TestMerger):
@@ -60,10 +61,10 @@ class ICPCMerger(TestMerger):
                 'icpc_merger(): input_terminator is not ending with \\n.')
 
     def _ConcatenateIn(self, srcs, dst):
-        with open(dst, 'w') as f:
-            for i, src in enumerate(srcs):
-                f.write(files.ReadFile(src))
-            f.write(self.input_terminator)
+        with open(dst, 'wb') as f:
+            for src in srcs:
+                f.write(files.ReadBinaryFile(src))
+            f.write(self.input_terminator.encode('utf-8'))
 
 
 class GCJMerger(TestMerger):
@@ -73,10 +74,10 @@ class GCJMerger(TestMerger):
         super(GCJMerger, self).__init__(output_replace)
 
     def _ConcatenateIn(self, srcs, dst):
-        with open(dst, 'w') as f:
-            f.write(str(len(srcs)) + '\n')
-            for i, src in enumerate(srcs):
-                f.write(files.ReadFile(src))
+        with open(dst, 'wb') as f:
+            f.write((str(len(srcs)) + '\n').encode('ascii'))
+            for src in srcs:
+                f.write(files.ReadBinaryFile(src))
 
 
 test_merger_registry = class_registry.ClassRegistry(TestMerger)

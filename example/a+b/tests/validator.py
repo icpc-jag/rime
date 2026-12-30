@@ -7,7 +7,7 @@ MAX = 1000000000
 
 
 def main():
-    m = re.match(r'^(\d+) (\d+)\n$', sys.stdin.read())
+    m = re.match(r'^([0-9]+) ([0-9]+)\n$', sys.stdin.read())
     assert m, 'Does not match with regexp'
     a, b = map(int, m.groups())
     assert 0 <= a <= MAX, 'a out of range: %d' % a

@@ -303,8 +303,6 @@ class Testset(targets.registry.Testset):
                 j = json.loads(case_result_cache)
                 if j['time'] is not None:
                     j['time'] = float(j['time'])
-                if j['verdict'] is not None:
-                    j['verdict'] = j['verdict'].encode('ascii')
 
                 case_result = test.TestCaseResult(
                     solution, testcase, None, None, True)
@@ -709,7 +707,7 @@ def _TestsetHash(result):
     try:
         md5 = hashlib.md5()
         for t in result.problem.testset.ListTestCases():
-            md5.update(files.ReadFile(t.infile))
+            md5.update(files.ReadBinaryFile(t.infile))
         return md5.hexdigest()
     except Exception:
         return '-'
@@ -719,7 +717,7 @@ def _TestsetInSize(result):
     try:
         size = 0
         for t in result.problem.testset.ListTestCases():
-            size += len(files.ReadFile(t.infile))
+            size += os.path.getsize(t.infile)
         return _SmartFileSize(size)
     except Exception:
         return '-'
@@ -733,7 +731,7 @@ def _TestsetDiffSize(result):
                 result.problem.testset.out_dir,
                 os.path.splitext(os.path.basename(t.infile))[0]
                 + consts.DIFF_EXT)
-            size += len(files.ReadFile(out_file))
+            size += os.path.getsize(out_file)
         return _SmartFileSize(size)
     except Exception:
         return '-'
@@ -742,7 +740,7 @@ def _TestsetDiffSize(result):
 def _SolutionSize(solution):
     try:
         src = os.path.join(solution.src_dir, solution.code.src_name)
-        return _SmartFileSize(len(files.ReadFile(src)))
+        return _SmartFileSize(os.path.getsize(src))
     except Exception:
         return '-'
 
@@ -767,7 +765,7 @@ def _SmartFileSize(size):
 # sort correctly
 def _KeyTestResultForListing(a):
     """Key function of TestResult for display-ordering."""
-    return (a.problem.id, test_summary.KeyTestResultForListing(a))
+    return (a.problem.id or '', test_summary.KeyTestResultForListing(a))
 
 
 test_summary.PrintBuildSummary = PrintBuildSummary

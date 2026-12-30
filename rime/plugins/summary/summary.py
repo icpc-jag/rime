@@ -21,6 +21,7 @@ else:
 from rime.basic import consts  # NOQA
 from rime.basic import codes as basic_codes  # NOQA
 from rime.basic import test  # NOQA
+from rime.util import files
 
 
 class ItemState(Enum):
@@ -44,10 +45,7 @@ def GetFileSize(dir, filename):
 def GetFileHash(dir, filename):
     filepath = os.path.join(dir, filename)
     if os.path.exists(filepath):
-        f = open(filepath)
-        r = f.read()
-        f.close()
-        return hashlib.md5(SafeUnicode(r).encode('utf-8')).hexdigest()
+        return hashlib.md5(files.ReadBinaryFile(filepath)).hexdigest()
     else:
         return ''
 

@@ -58,8 +58,8 @@ def CreateEmptyFile(file):
 def ListDir(dir, recursive=False):
     files = []
     try:
-        files = filter(lambda x: not x.startswith('.'),
-                       os.listdir(dir))
+        files = list(filter(lambda x: not x.startswith('.'),
+                            os.listdir(dir)))
         if recursive:
             for subfile in files[:]:
                 subdir = os.path.join(dir, subfile)
@@ -72,12 +72,12 @@ def ListDir(dir, recursive=False):
 
 
 def PickleSave(obj, file):
-    with open(file, 'w') as f:
+    with open(file, 'wb') as f:
         pickle.dump(obj, f)
 
 
 def PickleLoad(file):
-    with open(file, 'r') as f:
+    with open(file, 'rb') as f:
         obj = pickle.load(f)
         return obj
 
@@ -86,7 +86,9 @@ def ConvPath(path):
     if not platform.uname()[0].lower().startswith('cygwin'):
         return path
     try:
-        p = subprocess.Popen(['cygpath', '-wp', path], stdout=subprocess.PIPE)
+        p = subprocess.Popen(
+            ['cygpath', '-wp', path],
+            stdout=subprocess.PIPE, universal_newlines=True)
         newpath = p.communicate()[0].rstrip('\r\n')
         if p.returncode == 0:
             return newpath
@@ -117,6 +119,11 @@ def ReadFile(name):
             return f.read()
     except Exception:
         return None
+
+
+def ReadBinaryFile(name):
+    with open(name, 'rb') as f:
+        return f.read()
 
 
 def WriteFile(content, name):

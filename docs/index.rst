@@ -115,7 +115,7 @@ Rime が正しく動いていることを確認するため、試しに解答プ
 
     def main():
       a, b = map(int, sys.stdin.read().strip().split())
-      print a + b
+      print(a + b)
 
     if __name__ == '__main__':
       main()
@@ -132,7 +132,7 @@ Rime が正しく動いていることを確認するため、試しに解答プ
 
     def main():
       a, b = map(int, sys.stdin.read().strip().split())
-      print a * b  # i can haz moar?
+      print(a * b) # i can haz moar?
 
     if __name__ == '__main__':
       main()
